@@ -1,0 +1,131 @@
+<div class="home-container">
+  <!-- Header -->
+  <header class="home-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <span class="gradient-text">Discover</span>
+        Amazing Products
+      </h1>
+      <p class="page-subtitle">
+        Browse our complete collection of products across all categories
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="home-content">
+    <!-- Loading State (First Load) -->
+    @if (isLoading()) {
+      <div class="initial-loading">
+        <div class="loading-grid">
+          @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
+            <div class="product-skeleton">
+              <div class="skeleton-image"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-title"></div>
+                <div class="skeleton-price"></div>
+                <div class="skeleton-category"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error() && !isLoading()) {
+      <div class="error-state">
+        <div class="error-icon">⚠️</div>
+        <h3>Failed to load products</h3>
+        <p>Something went wrong while loading products. Please try again.</p>
+        <button class="retry-button" (click)="handleRetry()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- Products Grid -->
+    @if (products().length > 0) {
+      <div class="products-section">
+        <div class="section-header">
+          <h2>All Products</h2>
+          <div class="products-count">
+            {{ totalProducts() }} products loaded
+          </div>
+        </div>
+
+        <div class="products-grid">
+          @for (product of products(); track product.id) {
+            <article class="product-card" (click)="selectProduct(product.id)">
+              <div class="product-image-wrapper">
+                <img
+                  [src]="getMainImage(product.images)"
+                  [alt]="product.title"
+                  class="product-image"
+                  loading="lazy"
+                  (error)="handleImageError($event)"
+                >
+                <div class="product-price">
+                  {{ product.price | currency:'USD':'symbol':'1.2-2' }}
+                </div>
+                <div class="product-overlay">
+                  <span class="view-product">View Details</span>
+                </div>
+              </div>
+
+              <div class="product-info">
+                <h3 class="product-title">{{ product.title }}</h3>
+                <p class="product-description">{{ product.description }}</p>
+                <button
+                  class="product-category"
+                  (click)="goToCategory(product.category.id); $event.stopPropagation()"
+                >
+                  {{ product.category.name }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- Load More Section -->
+        <div class="load-more-section" #loadMoreTrigger>
+          @if (isLoadingMore()) {
+            <div class="loading-more">
+              <div class="spinner"></div>
+              <span>Loading more products...</span>
+            </div>
+          }
+
+          @if (!hasNextPage() && products().length > 0) {
+            <div class="end-message">
+              <div class="end-icon">🎉</div>
+              <h3>You've seen it all!</h3>
+              <p>You've reached the end of our product catalog.</p>
+              <button class="explore-categories" (click)="goToCategories()">
+                Explore by Categories
+              </button>
+            </div>
+          }
+
+          @if (hasNextPage() && !isLoadingMore()) {
+            <button class="load-more-button" (click)="loadMore()">
+              Load More Products
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Empty State (if no products at all) -->
+    @if (products().length === 0 && !isLoading() && !error()) {
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No products available</h3>
+        <p>We couldn't find any products to display.</p>
+        <button class="retry-button" (click)="handleRetry()">
+          Refresh
+        </button>
+      </div>
+    }
+  </main>
+</div>

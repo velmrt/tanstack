@@ -1,0 +1,170 @@
+<div class="product-detail-container">
+  <!-- Navigation Header -->
+  <header class="product-header">
+    <nav class="breadcrumb">
+      <button
+        class="back-button"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        ← Back
+      </button>
+    </nav>
+  </header>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading product...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error() && !isLoading()) {
+    <div class="error-state">
+      <div class="error-icon">⚠️</div>
+      <h3>Failed to load product</h3>
+      <p>Something went wrong. Please try again.</p>
+      <button class="retry-button" (click)="handleRetry()">
+        Try Again
+      </button>
+    </div>
+  }
+
+  <!-- Product Content -->
+  @if (product() && !isLoading()) {
+    <div class="product-content">
+      <!-- Product Images Gallery -->
+      <div class="product-gallery">
+        <div class="main-image-container">
+          <img
+            [src]="getSelectedImage()"
+            [alt]="product()!.title"
+            class="main-image"
+            (error)="handleImageError($event)"
+          >
+
+          <!-- Navigation arrows for multiple images -->
+          @if (product()!.images.length > 1) {
+            <button class="nav-arrow nav-arrow-left" (click)="previousImage()" aria-label="Previous image">
+              ‹
+            </button>
+            <button class="nav-arrow nav-arrow-right" (click)="nextImage()" aria-label="Next image">
+              ›
+            </button>
+          }
+
+          <!-- Image counter -->
+          @if (product()!.images.length > 1) {
+            <div class="image-counter">
+              {{ selectedImageIndex + 1 }} / {{ product()!.images.length }}
+            </div>
+          }
+        </div>
+
+        <!-- Thumbnail Gallery -->
+        @if (product()!.images.length > 1) {
+          <div class="thumbnails-container">
+            @for (image of product()!.images; track $index; let i = $index) {
+              <button
+                class="thumbnail"
+                [class.active]="selectedImageIndex === i"
+                (click)="selectImage(i)"
+              >
+                <img
+                  [src]="image"
+                  [alt]="product()!.title + ' image ' + (i + 1)"
+                  (error)="handleImageError($event)"
+                >
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Product Information -->
+      <div class="product-info">
+        <div class="product-meta">
+          <!-- Category Badge -->
+          <button
+            class="category-badge"
+            (click)="goToCategory(product()!.category.id)"
+          >
+            {{ product()!.category.name }}
+          </button>
+
+          <!-- Share Button -->
+          <button class="share-button" (click)="shareProduct()" aria-label="Share product">
+            📤
+          </button>
+        </div>
+
+        <!-- Product Title -->
+        <h1 class="product-title">{{ product()!.title }}</h1>
+
+        <!-- Product Price -->
+        <div class="product-price">
+          {{ product()!.price | currency:'USD':'symbol':'1.2-2' }}
+        </div>
+
+        <!-- Product Description -->
+        <div class="product-description">
+          <h3>Description</h3>
+          <p>{{ product()!.description }}</p>
+        </div>
+
+        <!-- Product Details -->
+        <div class="product-details">
+          <h3>Product Details</h3>
+          <dl class="details-list">
+            <dt>Product ID</dt>
+            <dd>#{{ product()!.id }}</dd>
+
+            <dt>Category</dt>
+            <dd>{{ product()!.category.name }}</dd>
+
+            <dt>Created</dt>
+            <dd>{{ product()!.creationAt | date:'longDate' }}</dd>
+            
+            <dt>Last Updated</dt>
+            <dd>{{ product()!.updatedAt | date:'longDate' }}</dd>
+
+            <dt>Images</dt>
+            <dd>{{ product()!.images.length }} image{{ product()!.images.length === 1 ? '' : 's' }}</dd>
+          </dl>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="product-actions">
+          <button class="action-button primary">
+            Add to Cart
+          </button>
+          <button class="action-button secondary">
+            Add to Wishlist
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products Section -->
+    <div class="related-section">
+      <h2>More from {{ product()!.category.name }}</h2>
+      <button
+        class="view-category-button"
+        (click)="goToCategory(product()!.category.id)"
+      >
+        View All {{ product()!.category.name }} Products →
+      </button>
+    </div>
+  }
+
+  <!-- Footer -->
+  <footer class="product-footer">
+    @if (dataUpdatedAt()) {
+      <div class="last-updated">
+        Last updated: {{ dataUpdatedAt() | date:'medium' }}
+      </div>
+    }
+  </footer>
+</div>

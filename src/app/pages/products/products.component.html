@@ -1,0 +1,99 @@
+<div class="products-container">
+  <!-- Navigation Header -->
+  <header class="products-header">
+    <nav class="breadcrumb">
+      <button 
+        class="back-button" 
+        (click)="goBackToCategories()"
+        aria-label="Go back to categories"
+      >
+        ← Categories
+      </button>
+    </nav>
+
+    @if (category() && !isLoading()) {
+      <div class="category-header">
+        <img 
+          [src]="category()!.image" 
+          [alt]="category()!.name"
+          class="category-image"
+          loading="lazy"
+          (error)="handleImageError($event)"
+        >
+        <div class="category-info">
+          <h1>{{ category()!.name }}</h1>
+          <p>Products in this category</p>
+        </div>
+      </div>
+    }
+  </header>
+
+  <!-- Products Content -->
+  <div class="products-content">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+      </div>
+    }
+
+    @if (error() && !isLoading()) {
+      <div class="error-state">
+        <div class="error-icon">⚠️</div>
+        <h3>Failed to load data</h3>
+        <p>Something went wrong. Please try again.</p>
+        <button class="retry-button" (click)="handleRetry()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    @if (products() && !isLoading()) {
+      <div class="products-grid">
+        @for (product of products(); track product.id) {
+          <article class="product-card" (click)="selectProduct(product.id)">
+            <div class="product-image-wrapper">
+              <img
+                [src]="getMainImage(product.images)"
+                [alt]="product.title"
+                class="product-image"
+                loading="lazy"
+                (error)="handleImageError($event)"
+              >
+              <div class="product-price">
+                {{ product.price | currency:'USD':'symbol':'1.2-2' }}
+              </div>
+            </div>
+            <div class="product-info">
+              <h2 class="product-title">{{ product.title }}</h2>
+              <p class="product-description">{{ product.description }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (products() && products()!.length === 0 && !isLoading()) {
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No products found</h3>
+        <p>This category doesn't have any products yet.</p>
+        <button class="back-button" (click)="goBackToCategories()">
+          Browse Other Categories
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Footer -->
+  <footer class="products-footer">
+    <div class="stats">
+      @if (products()) {
+        <span>Total products: {{ products()!.length }}</span>
+      }
+      @if (dataUpdatedAt()) {
+        <span>Last updated: {{ dataUpdatedAt() | date:'mediumTime' }}</span>
+      }
+    </div>
+  </footer>
+</div>

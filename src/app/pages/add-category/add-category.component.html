@@ -1,0 +1,177 @@
+<div class="add-category-page">
+  <div class="background-decoration">
+    <div class="floating-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="header">
+      <div class="breadcrumb">
+        <a routerLink="/categories" class="breadcrumb-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 7l-8-4-8 4v10l8 4 8-4V7zm-9 3.5l-6-3 6-3 6 3-6 3z"/>
+          </svg>
+          Категории
+        </a>
+        <span class="breadcrumb-separator">→</span>
+        <span class="breadcrumb-current">Новая категория</span>
+      </div>
+      <h1 class="title">
+        <span class="title-icon">✨</span>
+        Создать категорию
+      </h1>
+      <p class="subtitle">Добавьте новую категорию товаров с красивым изображением</p>
+    </div>
+
+    <div class="form-card">
+      <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="category-form">
+        <!-- Name Field -->
+        <div class="form-group">
+          <label for="name" class="form-label">
+            <span class="label-icon">🏷️</span>
+            Название категории <span class="required">*</span>
+          </label>
+          <div class="input-wrapper">
+            <input 
+              id="name"
+              type="text" 
+              formControlName="name"
+              class="form-input"
+              [class.error]="getFieldError('name')"
+              [class.success]="categoryForm.get('name')?.valid && categoryForm.get('name')?.touched"
+              placeholder="Например: Электроника, Одежда, Книги..."
+            >
+            @if (categoryForm.get('name')?.valid && categoryForm.get('name')?.touched) {
+              <div class="input-success-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </div>
+            }
+          </div>
+          @if (getFieldError('name')) {
+            <div class="error-message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              {{ getFieldError('name') }}
+            </div>
+          }
+        </div>
+
+        <!-- Image URL Field -->
+        <div class="form-group">
+          <label for="image" class="form-label">
+            <span class="label-icon">🖼️</span>
+            URL изображения <span class="required">*</span>
+          </label>
+          <div class="input-wrapper">
+            <input 
+              id="image"
+              type="url" 
+              formControlName="image"
+              class="form-input"
+              [class.error]="getFieldError('image')"
+              [class.success]="categoryForm.get('image')?.valid && categoryForm.get('image')?.touched"
+              placeholder="https://images.unsplash.com/photo-example.jpg"
+            >
+            @if (categoryForm.get('image')?.valid && categoryForm.get('image')?.touched) {
+              <div class="input-success-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </div>
+            }
+          </div>
+          @if (getFieldError('image')) {
+            <div class="error-message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              {{ getFieldError('image') }}
+            </div>
+          }
+          <div class="form-hint">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            Рекомендуем использовать изображения высокого качества (минимум 400x300px)
+          </div>
+        </div>
+
+        <!-- Image Preview -->
+        @if (categoryForm.get('image')?.value && categoryForm.get('image')?.valid) {
+          <div class="form-group preview-section">
+            <label class="form-label">
+              <span class="label-icon">👁️</span>
+              Предварительный просмотр
+            </label>
+            <div class="image-preview-card">
+              <div class="preview-container">
+                <img 
+                  [src]="categoryForm.get('image')?.value" 
+                  [alt]="categoryForm.get('name')?.value || 'Предварительный просмотр'"
+                  class="preview-image"
+                  (error)="handleImageError($event)"
+                  (load)="handleImageLoad($event)"
+                >
+                <div class="preview-overlay">
+                  <div class="preview-info">
+                    <h4>{{ categoryForm.get('name')?.value || 'Название категории' }}</h4>
+                    <p>Так будет выглядеть ваша категория</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="form-group preview-section">
+            <div class="empty-preview">
+              <div class="empty-preview-icon">🖼️</div>
+              <p>Введите корректный URL изображения для предварительного просмотра</p>
+            </div>
+          </div>
+        }
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="onCancel()"
+            [disabled]="isSubmitting()"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+            Отмена
+          </button>
+          
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="!categoryForm.valid || isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              <div class="loading-content">
+                <span class="loading-spinner"></span>
+                <span>Создание...</span>
+              </div>
+            } @else {
+              <div class="button-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span>Создать категорию</span>
+              </div>
+            }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

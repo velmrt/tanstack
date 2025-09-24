@@ -1,0 +1,169 @@
+<div class="search-container">
+  <div class="search-input-wrapper">
+    <!-- Search Icon -->
+    <div class="search-icon">
+      🔍
+    </div>
+    
+    <!-- Search Input -->
+    <input
+      #searchInput
+      type="text"
+      class="search-input"
+      placeholder="Search products and categories..."
+      [formControl]="searchControl"
+      (keydown)="onKeyDown($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      [attr.aria-expanded]="isDropdownOpen()"
+      [attr.aria-haspopup]="true"
+      [attr.aria-controls]="isDropdownOpen() ? 'search-listbox' : null"
+      [attr.aria-activedescendant]="selectedIndex() >= 0 ? 'search-option-' + selectedIndex() : null"
+      aria-label="Search products and categories"
+    >
+    
+    <!-- Clear Button -->
+    @if (searchControl.value.length > 0) {
+      <button 
+        class="clear-button"
+        (click)="clearSearch()"
+        type="button"
+        aria-label="Clear search"
+        tabindex="-1"
+      >
+        ✕
+      </button>
+    }
+    
+    <!-- Loading Indicator -->
+    @if (isLoading()) {
+      <div class="search-loading">
+        <div class="spinner"></div>
+      </div>
+    }
+  </div>
+
+  <!-- Search Results Dropdown -->
+  @if (isDropdownOpen() && searchControl.value.length >= 2) {
+    <div 
+      class="search-dropdown"
+      id="search-listbox"
+      role="listbox"
+      aria-label="Search results"
+    >
+      <!-- Loading State -->
+      @if (isLoading()) {
+        <div class="dropdown-loading">
+          <div class="spinner"></div>
+          <span>Searching...</span>
+        </div>
+      }
+
+      <!-- Results -->
+      @if (!isLoading()) {
+        @if (hasResults()) {
+          <div class="search-results">
+            <!-- Categories Section -->
+            @if (results()?.categories && results()!.categories.length > 0) {
+              <div class="results-section">
+                <div class="section-header">Categories</div>
+                @for (category of results()!.categories; track category.id; let i = $index) {
+                  <button
+                    class="result-item"
+                    [class.selected]="selectedIndex() === i"
+                    (click)="selectResult(category)"
+                    type="button"
+                    role="option"
+                    [id]="'search-option-' + i"
+                    [attr.aria-selected]="selectedIndex() === i"
+                    tabindex="-1"
+                  >
+                    <div class="result-image">
+                      <img
+                        [src]="category.image"
+                        [alt]="category.title"
+                        (error)="handleImageError($event)"
+                      >
+                    </div>
+                    <div class="result-content">
+                      <div 
+                        class="result-title" 
+                        [innerHTML]="category.title | highlightMatch : searchControl.value : { minLength: 2 }"
+                      ></div>
+                      <div class="result-type">Category</div>
+                    </div>
+                    <div class="result-arrow">→</div>
+                  </button>
+                }
+              </div>
+            }
+
+            <!-- Products Section -->
+            @if (results()?.products && results()!.products.length > 0) {
+              <div class="results-section">
+                <div class="section-header">Products</div>
+                @for (product of results()!.products; track product.id; let i = $index) {
+                  <button
+                    class="result-item"
+                    [class.selected]="selectedIndex() === (results()!.categories.length + i)"
+                    (click)="selectResult(product)"
+                    type="button"
+                    role="option"
+                    [id]="'search-option-' + (results()!.categories.length + i)"
+                    [attr.aria-selected]="selectedIndex() === (results()!.categories.length + i)"
+                    tabindex="-1"
+                  >
+                    <div class="result-image">
+                      <img
+                        [src]="product.image"
+                        [alt]="product.title"
+                        (error)="handleImageError($event)"
+                      >
+                    </div>
+                    <div class="result-content">
+                      <div 
+                        class="result-title" 
+                        [innerHTML]="product.title | highlightMatch : searchControl.value : { minLength: 2 }"
+                      ></div>
+                      <div class="result-meta">
+                        <span class="result-price">{{ product.price | currency:'USD':'symbol':'1.2-2' }}</span>
+                        <span class="result-category">{{ product.category?.name }}</span>
+                      </div>
+                    </div>
+                    <div class="result-arrow">→</div>
+                  </button>
+                }
+              </div>
+            }
+
+            <!-- View All Results -->
+            <div class="dropdown-footer">
+              <button 
+                class="view-all-button"
+                (click)="performSearch()"
+                type="button"
+                tabindex="-1"
+              >
+                View all results for "{{ searchControl.value }}"
+              </button>
+            </div>
+          </div>
+        } @else {
+          <!-- No Results -->
+          <div class="no-results">
+            <div class="no-results-icon">🔍</div>
+            <div class="no-results-text">
+              No results found for "{{ searchControl.value }}"
+            </div>
+            <div class="no-results-suggestion">
+              Try different keywords or check spelling
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>
